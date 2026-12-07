@@ -13,3 +13,15 @@ stages:
       - data/processed/urls.csv
     outs:
       - data/processed/features.csv
+  train:
+    cmd: python src/train.py
+    deps:
+      - src/train.py
+      - data/processed/features.csv
+    outs:
+      - models/model.pkl
+      - data/processed/reference.csv
+      - data/processed/test.csv
+    metrics:
+      - metrics.json:
+          cache: false
