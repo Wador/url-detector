@@ -1,4 +1,6 @@
 [core]
-    remote = storage
+    remote = local
 ['remote "storage"']
+    url = ../../dvc-storage
+['remote "local"']
     url = ../../dvc-storage
