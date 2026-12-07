@@ -77,7 +77,37 @@ services:
       - postgres
       - api
 
+  monitor:
+    build:
+      context: .
+      dockerfile: Dockerfile.monitor
+    environment:
+      PG_HOST: postgres
+      WINDOW: "100"
+      INTERVAL: "20"
+    volumes:
+      - ./data/processed/reference.csv:/data/reference.csv:ro
+      - ./reports:/reports
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
+    depends_on:
+      - postgres
+
 volumes:
   mlflow_data:
   pg_data:
   n8n_data:
+  grafana_data:

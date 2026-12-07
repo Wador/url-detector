@@ -1,0 +1,89 @@
+{
+  "uid": "url-detector",
+  "title": "URL Detector — мониторинг",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "Запросов в минуту",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "pg-journal" },
+      "targets": [{
+        "refId": "A", "editorMode": "code", "format": "time_series", "rawQuery": true,
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "pg-journal" },
+        "rawSql": "SELECT date_trunc('minute', ts) AS time, count(*) AS requests FROM predictions WHERE $__timeFilter(ts) GROUP BY 1 ORDER BY 1"
+      }]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "Доля подозрительных URL",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "pg-journal" },
+      "fieldConfig": { "defaults": { "min": 0, "max": 1 }, "overrides": [] },
+      "targets": [{
+        "refId": "A", "editorMode": "code", "format": "time_series", "rawQuery": true,
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "pg-journal" },
+        "rawSql": "SELECT date_trunc('minute', ts) AS time, avg(label)::float AS suspicious_share FROM predictions WHERE $__timeFilter(ts) GROUP BY 1 ORDER BY 1"
+      }]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Средняя длина URL",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "pg-journal" },
+      "targets": [{
+        "refId": "A", "editorMode": "code", "format": "time_series", "rawQuery": true,
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "pg-journal" },
+        "rawSql": "SELECT date_trunc('minute', ts) AS time, avg((features->>'url_len')::float) AS avg_url_len FROM predictions WHERE $__timeFilter(ts) GROUP BY 1 ORDER BY 1"
+      }]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Доля признаков с дрейфом (Evidently)",
+      "gridPos": { "h": 8, "w": 9, "x": 12, "y": 8 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "pg-journal" },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 1,
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 0.5 } ] },
+          "custom": { "thresholdsStyle": { "mode": "line+area" } }
+        },
+        "overrides": []
+      },
+      "targets": [{
+        "refId": "A", "editorMode": "code", "format": "time_series", "rawQuery": true,
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "pg-journal" },
+        "rawSql": "SELECT ts AS time, drifted_share FROM drift_metrics WHERE $__timeFilter(ts) ORDER BY ts"
+      }]
+    },
+    {
+      "id": 5, "type": "stat", "title": "Статус дрейфа",
+      "gridPos": { "h": 8, "w": 3, "x": 21, "y": 8 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "pg-journal" },
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 1 } ] },
+          "mappings": [ { "type": "value", "options": { "0": { "text": "OK" }, "1": { "text": "ДРЕЙФ" } } } ]
+        },
+        "overrides": []
+      },
+      "targets": [{
+        "refId": "A", "editorMode": "code", "format": "time_series", "rawQuery": true,
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "pg-journal" },
+        "rawSql": "SELECT ts AS time, CASE WHEN dataset_drift THEN 1 ELSE 0 END AS drift FROM drift_metrics WHERE $__timeFilter(ts) ORDER BY ts"
+      }]
+    },
+    {
+      "id": 6, "type": "table", "title": "Последние запросы",
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 16 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "pg-journal" },
+      "targets": [{
+        "refId": "A", "editorMode": "code", "format": "table", "rawQuery": true,
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "pg-journal" },
+        "rawSql": "SELECT ts, left(url, 80) AS url, label, round(score::numeric, 3) AS score FROM predictions ORDER BY id DESC LIMIT 15"
+      }]
+    }
+  ]
+}

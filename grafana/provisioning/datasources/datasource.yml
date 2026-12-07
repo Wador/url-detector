@@ -1,0 +1,15 @@
+apiVersion: 1
+datasources:
+  - name: Journal
+    uid: pg-journal
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: postgres:5432
+    user: app
+    isDefault: true
+    secureJsonData:
+      password: app
+    jsonData:
+      database: journal
+      sslmode: disable
+      postgresVersion: 1600
