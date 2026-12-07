@@ -1,0 +1,15 @@
+stages:
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+      - src/prepare.py
+      - data/raw/malicious_phish.csv
+    outs:
+      - data/processed/urls.csv
+  features:
+    cmd: python src/features.py
+    deps:
+      - src/features.py
+      - data/processed/urls.csv
+    outs:
+      - data/processed/features.csv

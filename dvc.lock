@@ -1,0 +1,34 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+    - path: data/raw/malicious_phish.csv
+      hash: md5
+      md5: 216d9051cfd43b75dd031a10fb4929d8
+      size: 45664439
+    - path: src/prepare.py
+      hash: md5
+      md5: bca2182e6d5e508669652ebc9bb4c327
+      size: 633
+    outs:
+    - path: data/processed/urls.csv
+      hash: md5
+      md5: 9a2be673ac89a876b8a617bca94d6c51
+      size: 4384668
+  features:
+    cmd: python src/features.py
+    deps:
+    - path: data/processed/urls.csv
+      hash: md5
+      md5: 9a2be673ac89a876b8a617bca94d6c51
+      size: 4384668
+    - path: src/features.py
+      hash: md5
+      md5: 47d6ea5dcb7e441445c0f2ce34a76bdb
+      size: 2416
+    outs:
+    - path: data/processed/features.csv
+      hash: md5
+      md5: e00f46b6eb78f54b1ca40b6306a84288
+      size: 4920650
