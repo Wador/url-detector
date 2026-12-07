@@ -1,0 +1,6 @@
+mlflow-skinny==2.22.0
+scikit-learn==1.9.1
+pandas
+numpy
+fastapi
+uvicorn
