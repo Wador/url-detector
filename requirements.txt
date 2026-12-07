@@ -1,0 +1,10 @@
+pandas
+numpy
+scikit-learn
+dvc
+mlflow
+fastapi
+uvicorn
+evidently
+psycopg2-binary
+kafka-python
