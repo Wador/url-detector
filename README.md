@@ -46,5 +46,9 @@ HTML-отчёты Evidently: `reports/`.
 MLflow 5000 · API 8000 (/docs) · n8n 5678 · Grafana 3000 · Kafka 9094 (с хоста)
 
 ## Метрики модели
-Path          best_model     f1       precision    recall    roc_auc
-metrics.json  random_forest  0.92959  0.9187       0.94075   0.97944
+Path = metrics.json
+best_model = random_forest
+f1 = 0.92959
+precision = 0.9187  
+recall = 0.94075
+roc_auc = 0.97944
